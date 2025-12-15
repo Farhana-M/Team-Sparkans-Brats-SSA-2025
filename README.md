@@ -1,114 +1,101 @@
-MICCAI 2025 Brain Tumour Segmentation Challenge: Team SPARKANS
+# MICCAI 2025 Brain Tumour Segmentation Challenge: Team SPARKANS
 
-This repository contains the full inference and ensembling pipeline used by Team SPARKANS for the MICCAI 2025 Brain Tumour Segmentation Challenge.
+This repository contains the full inference and ensembling pipeline used by **Team SPARKANS** for the **MICCAI 2025 Brain Tumour Segmentation Challenge**.
 
-Our final submission is based on an ensemble of nnU-Net and MedNeXt models, with custom architectural and inference modifications.
-
-
----
-
-Repository Overview
-
-This repository contains newly developed code as well as slightly modified versions of the original nnUnetv2 and MedNeXt repositories.
-
-├── networks/                 # Custom-modified nnU-Net and MedNeXt network definitions.
-├── models/                   # Trained model weights and checkpoints.
-├── prepare_*.py               # Preprocessing and inference preparation scripts.
-├── convert_mednext_npz.py     # Converts MedNeXt outputs for ensembling.
-
+Our final submission is based on an **ensemble of nnU-Net and MedNeXt models**, with custom architectural and inference modifications.
 
 ---
 
-Model Architecture
+## Repository Overview
 
-This final BraTS2025 submission is an Ensemble Strategy from nnUnet and MedNeXt trained predictions. Models include custom augmentation strategies and transfer learning.
+This repository contains newly developed code as well as slightly modified version of the Optimised U-Net model as found in the Nvidia Deep Learning Examples repository for nnUnet v2 and MedNeXt.
 
-The final prediction is obtained by ensembling outputs from two independent segmentation frameworks:
+BraTS2025 final submission only used the Optimised framework. A variety of models were trained and evaluated including training with only SSA data, training with only BraTS-GLIOMA data and training with only BraTS-GLIOMA data and then fine-tuning the model with SSA data.
 
-nnU-Net v2 (custom-modified)
-
-MedNeXt (custom-modified)
-
-
-Both models were trained independently and produce voxel-wise multi-class probability maps. These probability maps are combined during post-processing to generate the final segmentation.
-
-Custom Network Modifications
-
-All changes are located in the networks/ directory. These include:
-
-Changes to augmentation strategies.
-  
-A class weighted enseble option for nnunet.
+The newly developed code was created in order to further explore the effect of additional data augmentations and class weighted ensembling on the generalisability of this framework. 
+```
+├── networks/                 # Custom-modified nnU-Net and MedNeXt network definitions
+├── models/                   # Trained model weights and checkpoints
+├── prepare_*.py               # Preprocessing and inference preparation scripts
+├── convert_mednext_npz.py     # Converts MedNeXt outputs for ensembling
+```
 
 ---
-Trained Models
 
-All trained checkpoints are stored in the models/ directory. Models were trained on BraTS SSA and a subset of adult glioma cases.
+## Model Architecture
+
+### Ensemble Strategy
+
+The final prediction is obtained by **ensembling outputs from two independent segmentation frameworks**:
+
+* **nnU-Net v2** (custom-modified)
+* **MedNeXt** (custom-modified)
+
+Both models are trained independently and produce voxel-wise multi-class probability maps. These probability maps are combined during post-processing to generate the final segmentation.
+
+### Custom Network Modifications
+
+All changes are located in the `networks/` directory. These include:
+
+Custom augmentation strategies.
+
+Class weighted ensembling strategy.
 
 ---
-Inference Pipeline
 
-Preparation Scripts (prepare_*.py)
+## Trained Models
 
-The prepare scripts are responsible for preparing data and configuration files prior to inference. This is needed for mapping modalities to the correct order for inference.
+All trained checkpoints are stored in the `models/` directory.
 
-These scripts must be run before inference to ensure consistency between models.
+---
 
+## Inference Pipeline
 
-MedNeXt Conversion (convert_mednext_npz.py)
+### Preparation Scripts (`prepare_*.py`)
+
+The `prepare` scripts are responsible for **preparing data and configuration files prior to inference**. This typically includes:
+
+* Dataset structure validation for inference.
+
+### MedNeXt Conversion (`convert_mednext_npz.py`)
 
 MedNeXt produces predictions in its native format after inference. The script:
 
+```
 convert_mednext_npz.py
+```
 
-Loads MedNeXt prediction outputs
+* Loads MedNeXt prediction outputs
+* Converts them into nnU-Net–compatible `.npz` probability maps
+* Aligns class ordering and spatial metadata
 
-Converts them into nnU-Net–compatible .npz probability maps
-
-Aligns class ordering and spatial metadata
-
-
-This conversion step is required before ensembling MedNeXt outputs with nnU-Net predictions.
-
+This conversion step is **required before ensembling** MedNeXt outputs with nnU-Net predictions.
 
 ---
 
-Ensembling
+## Ensembling
 
 Ensembling is performed by:
 
 1. Loading nnU-Net probability maps
-
-
 2. Loading converted MedNeXt probability maps
-
-
 3. Averaging (or weighted averaging) class-wise probabilities
-
-
 4. Applying argmax and post-processing
-
-
 
 The final output is a BraTS-compliant segmentation mask.
 
-The "sparkans.sh" file contains the commands that can be run to obtain final ensembled outputs.
-
 
 ---
 
-Notes
+## Notes
 
-This repository is research code provided for transparency and reproducibility.
-
-Paths, environment variables, and dataset locations may need to be adapted to your system.
-
-For challenge submission, ensure output files follow the MICCAI BraTS naming and formatting requirements.
-
-
+* This repository is **research code** provided for transparency and reproducibility.
+* Paths, environment variables, and dataset locations may need to be adapted to your system.
+* For challenge submission, ensure output files follow the MICCAI BraTS naming and formatting requirements.
+* "sparkans.sh" file contains commands run for final test submission of BraTS2025 Challange.
 
 ---
 
-Team SPARKANS
+## Team SPARKANS
 
 MICCAI 2025 Brain Tumour Segmentation Challenge
