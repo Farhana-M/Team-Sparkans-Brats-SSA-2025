@@ -92,6 +92,8 @@ Ensembling is performed by:
 
 The final output is a BraTS-compliant segmentation mask.
 
+The "sparkans.sh" file contains the commands that can be run to obtain final ensembled outputs.
+
 
 ---
 
